@@ -176,6 +176,40 @@ Potential areas for further development:
 - Dedicated wallet and explorer integration for KOPI Chain V2.
 - Public testnet deployment after additional security and operational reviews.
 
-## License
+## License and Commercial Use
 
-See the repository license file, if present, for applicable terms.
+KOPI Chain V2 uses a proprietary source-available licensing model.
+
+**Copyright (c) 2026 RIZKI MARYANTO. All rights reserved.**
+
+### Non-commercial use
+
+Individuals may use covered project materials for personal learning, academic research, and non-commercial experimentation under `LICENSE`.
+
+Individuals may copy, modify, and redistribute covered project materials free of charge for non-commercial purposes, subject to the conditions in `LICENSE`.
+
+### Commercial use
+
+Commercial use requires a separate written commercial license.
+
+- Initial commercial license fee: **USD 1,000** for a 12-month active term.
+- One organization and one commercial product.
+- Perpetual commercial use rights for the licensed product after the initial fee is paid and the written agreement becomes effective.
+- After the initial 12-month term, continued use does not require renewal.
+- Official updates released during the active term are included.
+- Renewal is optional and requires payment and written confirmation to receive subsequent official updates.
+- Automatic renewal is not included.
+
+See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) for the proposed commercial terms.
+
+### Third-party software
+
+Third-party components retain their respective licenses.
+
+See [NOTICE.md](NOTICE.md) for currently identified dependencies and licensing information.
+
+This project is source-available, not OSI-approved open source.
+
+The licensing documents are drafts pending ownership, provenance, dependency, and legal review.
+
+For licensing inquiries: rizkimaryanto7@gmail.com
