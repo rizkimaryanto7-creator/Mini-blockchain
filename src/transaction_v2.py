@@ -9,6 +9,10 @@ import re
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
 _HEX_BYTES = re.compile(r"^(?:[0-9a-f]{2})+$")
 
+# Batas ukuran berdasarkan format kriptografi KOPI V2.
+MAX_PUBLIC_KEY_HEX_LENGTH = 128  # 64 byte raw secp256k1
+MAX_SIGNATURE_HEX_LENGTH = 144  # 72 byte DER maksimum
+
 
 def _canonical_json(value: dict) -> bytes:
     """Representasi deterministik untuk hashing."""
@@ -63,6 +67,8 @@ class TxInput:
                 or not _HEX_BYTES.fullmatch(self.public_key_hex)
             ):
                 raise ValueError("Format public key hex tidak valid")
+            if len(self.public_key_hex) > MAX_PUBLIC_KEY_HEX_LENGTH:
+                raise ValueError("Public key melebihi batas 64 byte")
 
         if self.signature_hex is not None:
             if (
@@ -70,6 +76,8 @@ class TxInput:
                 or not _HEX_BYTES.fullmatch(self.signature_hex)
             ):
                 raise ValueError("Format signature hex tidak valid")
+            if len(self.signature_hex) > MAX_SIGNATURE_HEX_LENGTH:
+                raise ValueError("Signature melebihi batas 72 byte")
 
     def to_dict(self, include_signatures: bool = True) -> dict:
         self.validate()

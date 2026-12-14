@@ -98,6 +98,20 @@ class TransactionV2Tests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     tx.validate_structure()
 
+    def test_reject_oversized_public_key(self):
+        tx = sample_transaction()
+        tx.inputs[0].public_key_hex = "aa" * 65
+
+        with self.assertRaises(ValueError):
+            tx.validate_structure()
+
+    def test_reject_oversized_signature(self):
+        tx = sample_transaction()
+        tx.inputs[0].signature_hex = "aa" * 73
+
+        with self.assertRaises(ValueError):
+            tx.validate_structure()
+
     def test_reject_invalid_signature_hex(self):
         tx = sample_transaction()
         tx.inputs[0].signature_hex = "not-hex"
