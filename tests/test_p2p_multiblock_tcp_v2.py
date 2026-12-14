@@ -432,3 +432,16 @@ def test_inventory_rejects_malformed_hash():
 
     with pytest.raises(ValueError, match="hash"):
         validate_message(message)
+
+
+def test_message_type_must_be_string():
+    import pytest
+    from src.peer_protocol_v2 import validate_message
+
+    for invalid_type in ([], {}):
+        message = {
+            "version": 1,
+            "type": invalid_type,
+        }
+        with pytest.raises(ValueError, match="string"):
+            validate_message(message)

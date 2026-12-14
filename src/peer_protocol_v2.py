@@ -53,6 +53,8 @@ def validate_message(message):
         raise ValueError("Versi protokol tidak didukung")
 
     message_type = message.get("type")
+    if not isinstance(message_type, str):
+        raise ValueError("Jenis pesan harus berupa string")
     if message_type not in ALLOWED_TYPES:
         raise ValueError("Jenis pesan tidak dikenal")
 
