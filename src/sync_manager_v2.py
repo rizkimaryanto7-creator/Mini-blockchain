@@ -1,6 +1,6 @@
 """Orkestrasi sinkronisasi header dan blok P2P V2."""
 
-from src.peer_protocol_v2 import MAX_HEIGHT
+from src.peer_protocol_v2 import MAX_HEIGHT, validate_chainwork
 
 
 class SyncError(Exception):
@@ -80,13 +80,12 @@ class SyncManagerV2:
         ):
             raise SyncError("Hash tip lokal tidak valid")
 
-        if (
-            not isinstance(chainwork, str)
-            or not chainwork.isdigit()
-        ):
-            raise SyncError("Chainwork lokal tidak valid")
+        try:
+            work_value = validate_chainwork(chainwork)
+        except ValueError as exc:
+            raise SyncError("Chainwork lokal tidak valid") from exc
 
-        return height, block_hash, int(chainwork)
+        return height, block_hash, work_value
 
     def handshake(self):
         """Tukar identitas jaringan sebelum sinkronisasi."""

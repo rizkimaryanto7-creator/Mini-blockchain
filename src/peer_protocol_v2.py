@@ -11,7 +11,31 @@ MAX_PEER_ID_LENGTH = 128
 MAX_INVENTORY_ITEMS = 500
 MAX_HEIGHT = 0x7FFFFFFFFFFFFFFF
 
+# Batas chainwork: maksimal (MAX_HEIGHT + 1) blok,
+# masing-masing memiliki work paling besar 2**255.
+MAX_CHAINWORK = 1 << 318
+MAX_CHAINWORK_DIGITS = len(str(MAX_CHAINWORK))
+
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def validate_chainwork(value):
+    """Validasi chainwork desimal kanonis dengan batas teoritis."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > MAX_CHAINWORK_DIGITS
+        or any(char < "0" or char > "9" for char in value)
+        or (len(value) > 1 and value[0] == "0")
+    ):
+        raise ValueError("Format chainwork tidak valid")
+
+    result = int(value)
+
+    if result > MAX_CHAINWORK:
+        raise ValueError("Chainwork melampaui batas teoritis")
+
+    return result
 
 ALLOWED_TYPES = frozenset({
     "hello",
@@ -104,9 +128,7 @@ def validate_message(message):
     elif message_type == "tip":
         _require_int(message["height"], "height")
         _require_hash(message["block_hash"], "block_hash")
-        work = message["chainwork"]
-        if not isinstance(work, str) or not work.isdigit():
-            raise ValueError("chainwork harus berupa integer desimal")
+        validate_chainwork(message["chainwork"])
 
     elif message_type == "get_headers":
         _require_int(message["start_height"], "start_height")

@@ -1,4 +1,13 @@
 import socket
+import pytest
+
+from src.peer_protocol_v2 import (
+    MAX_CHAINWORK,
+    MAX_CHAINWORK_DIGITS,
+    validate_chainwork,
+    validate_message,
+)
+from src.sync_manager_v2 import SyncManagerV2, SyncError
 
 from src.block_v2 import BlockV2
 from src.coinbase_v2 import CoinbaseV2
@@ -445,3 +454,56 @@ def test_message_type_must_be_string():
         }
         with pytest.raises(ValueError, match="string"):
             validate_message(message)
+
+
+def test_chainwork_accepts_theoretical_maximum():
+    value = str(MAX_CHAINWORK)
+    assert len(value) == MAX_CHAINWORK_DIGITS
+    assert validate_chainwork(value) == MAX_CHAINWORK
+
+
+def test_chainwork_rejects_value_above_theoretical_maximum():
+    with pytest.raises(ValueError):
+        validate_chainwork(str(MAX_CHAINWORK + 1))
+
+
+def test_chainwork_rejects_oversized_decimal():
+    with pytest.raises(ValueError):
+        validate_chainwork("9" * (MAX_CHAINWORK_DIGITS + 1))
+
+
+def test_chainwork_rejects_noncanonical_decimal():
+    for value in ("", "00", "001", "+1", "-1", "1.0", "１２３"):
+        with pytest.raises(ValueError):
+            validate_chainwork(value)
+
+
+def test_tip_message_rejects_invalid_chainwork():
+    base = {
+        "version": 1,
+        "type": "tip",
+        "height": 1,
+        "block_hash": "00" * 32,
+    }
+
+    invalid_values = [
+        "9" * (MAX_CHAINWORK_DIGITS + 1),
+        str(MAX_CHAINWORK + 1),
+        "001",
+        "１２３",
+    ]
+
+    for value in invalid_values:
+        with pytest.raises(ValueError):
+            validate_message({**base, "chainwork": value})
+
+
+def test_sync_manager_rejects_invalid_local_chainwork():
+    tip = {
+        "height": 1,
+        "block_hash": "00" * 32,
+        "chainwork": "9" * (MAX_CHAINWORK_DIGITS + 1),
+    }
+
+    with pytest.raises(SyncError):
+        SyncManagerV2._check_tip(tip)
