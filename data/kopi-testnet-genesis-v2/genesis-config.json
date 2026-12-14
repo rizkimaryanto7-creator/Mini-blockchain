@@ -1,0 +1,13 @@
+{
+  "allocations": [
+    {
+      "address": "kopi-testnet-faucet",
+      "amount": 100000000000000
+    }
+  ],
+  "initial_bits": 545259519,
+  "max_money": 2100000000000000,
+  "network_id": "kopi-testnet-1",
+  "pow_limit_bits": 545259519,
+  "timestamp": 1760000000
+}

@@ -1,0 +1,67 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Wallet and private keys
+my_wallet.json
+my_wallet.json.backup
+*.wallet
+*.wallet.backup
+*.key
+*.pem
+*.seed
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local backups
+*.backup
+*.bak
+*.pre-*
+.patch-backup-*/
+
+# Local logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+.DS_Store
+
+# Legacy experiments
+archive/legacy-testnet/
+
+# Local testnet runtime data
+/data/kopi-testnet-v2/
+
+# Historical development backups
+/backups/
+src/*.before*
+src/*.pre-*
+src/*.bak*
+src/*.backup*
+
+# Temporary patch scripts
+/patch_coinbase_fixtures.py
+/patch_tx_step1.py
+/patch_tx_step2.py
+/patch_tx_step3.py
+
+# Local documentation backups
+/docs/*.backup*
+/docs/*.pre-*
+/docs/backup-before-*/
+
+# Local test backups
+/tests/*.backup*
+/tests/*.bak
+/tests/*.before*
+/tests/*.pre-*
+
+# Local diagnostic scripts
+/tests/diagnose_*.py
