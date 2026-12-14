@@ -1,11 +1,13 @@
+from src.crypto_v2 import address_from_public_key
 import binascii, hashlib
 from ecdsa import SigningKey, SECP256k1, VerifyingKey, BadSignatureError
 
 class Wallet:
     B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
-    def __init__(self, private_key_hex=None, version_byte=b'\x00'):
+    def __init__(self, private_key_hex=None, version_byte=None, hrp='kopi'):
         self.version_byte = version_byte
+        self.hrp = hrp
         if private_key_hex:
             self._private_key = SigningKey.from_string(binascii.unhexlify(private_key_hex), curve=SECP256k1)
         else:
@@ -16,13 +18,10 @@ class Wallet:
         self.address = self._generate_address(self._public_key.to_string())
 
     def _generate_address(self, pubkey_bytes):
-        # SHA256 -> RIPEMD160
-        sha256_h = hashlib.sha256(pubkey_bytes).digest()
-        h160 = hashlib.new('ripemd160', sha256_h).digest()
-        # Base58Check: Add Version + Checksum
-        payload = self.version_byte + h160
-        checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
-        return self._base58_encode(payload + checksum)
+        public_key_hex = binascii.hexlify(pubkey_bytes).decode()
+        return address_from_public_key(
+            public_key_hex, self.version_byte, hrp=self.hrp
+        )
 
     def _base58_encode(self, b):
         n = int.from_bytes(b, 'big')

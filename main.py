@@ -22,10 +22,17 @@ def mine():
 
 @app.route('/transactions/new', methods=['POST'])
 def new_transaction():
-    values = request.get_json()
+    values = request.get_json(silent=True)
+    if not isinstance(values, dict):
+        return jsonify({"error": "Body harus berupa JSON object"}), 400
+
     required = ['sender_public_key', 'receiver', 'amount', 'signature']
     if not all(k in values for k in required):
-        return 'Missing values', 400
+        return jsonify({"error": "Data transaksi tidak lengkap"}), 400
+
+    amount = values['amount']
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        return jsonify({"error": "amount harus integer positif dalam satoshi"}), 400
 
     tx = Transaction(
         values['sender_public_key'],

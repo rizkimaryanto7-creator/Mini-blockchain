@@ -132,11 +132,115 @@ class Blockchain:
         except Exception as e:
             print(f"Save error: {e}"); return False
 
-    def load(self):
-        if os.path.exists(self.db_path):
+    def validate_chain(self, chain):
+        """Validasi integritas struktural rantai tanpa menulis database."""
+        if not isinstance(chain, list) or not chain:
+            raise ValueError("Rantai kosong atau format bukan list")
+
+        required = {
+            "index", "version", "difficulty", "nonce", "timestamp",
+            "transactions", "previous_hash", "merkle_root", "hash"
+        }
+
+        def is_uint32(value):
+            return type(value) is int and 0 <= value <= 0xFFFFFFFF
+
+        def is_hash(value):
+            return (
+                isinstance(value, str)
+                and len(value) == 64
+                and all(c in "0123456789abcdef" for c in value)
+            )
+
+        for i, data in enumerate(chain):
+            if not isinstance(data, dict):
+                raise ValueError(f"Blok {i}: format bukan object")
+
+            missing = required - data.keys()
+            if missing:
+                raise ValueError(
+                    f"Blok {i}: field hilang: {', '.join(sorted(missing))}"
+                )
+
+            if type(data["index"]) is not int or data["index"] != i:
+                raise ValueError(f"Blok {i}: index tidak berurutan")
+
+            for field in ("version", "timestamp", "nonce", "difficulty"):
+                if not is_uint32(data[field]):
+                    raise ValueError(f"Blok {i}: {field} di luar rentang uint32")
+
+            if not isinstance(data["transactions"], list):
+                raise ValueError(f"Blok {i}: transactions bukan list")
+
+            if not is_hash(data["previous_hash"]):
+                raise ValueError(f"Blok {i}: previous_hash tidak valid")
+
+            if not is_hash(data["merkle_root"]):
+                raise ValueError(f"Blok {i}: merkle_root tidak valid")
+
+            if not is_hash(data["hash"]):
+                raise ValueError(f"Blok {i}: hash tidak valid")
+
+            expected_prev = "00" * 32 if i == 0 else chain[i - 1].get("hash")
+            if data["previous_hash"] != expected_prev:
+                raise ValueError(f"Blok {i}: previous_hash tidak cocok")
+
+            bits = data["difficulty"]
+            exponent = bits >> 24
+            mantissa = bits & 0xFFFFFF
+
+            if not (3 <= exponent <= 32):
+                raise ValueError(f"Blok {i}: exponent difficulty tidak valid")
+
+            if mantissa == 0 or (mantissa & 0x800000):
+                raise ValueError(f"Blok {i}: mantissa difficulty tidak valid")
+
+            target = mantissa * (256 ** (exponent - 3))
+            if not (0 < target < 2**256):
+                raise ValueError(f"Blok {i}: target di luar rentang")
+
             try:
-                with open(self.db_path, 'r') as f:
-                    self.chain = json.load(f); return True
-            except Exception as e:
-                print(f"Load error: {e}"); return False
-        return False
+                block = Block(
+                    index=data["index"],
+                    transactions=data["transactions"],
+                    previous_hash=data["previous_hash"],
+                    difficulty=bits,
+                    nonce=data["nonce"],
+                    timestamp=data["timestamp"],
+                    version=data["version"],
+                )
+            except Exception as exc:
+                raise ValueError(
+                    f"Blok {i}: header atau transaksi gagal diproses: {exc}"
+                ) from exc
+
+            if block.merkle_root != data["merkle_root"]:
+                raise ValueError(f"Blok {i}: Merkle root tidak cocok")
+
+            if block.hash != data["hash"]:
+                raise ValueError(f"Blok {i}: hash tidak cocok")
+
+            if int(data["hash"], 16) > target:
+                raise ValueError(f"Blok {i}: proof-of-work tidak valid")
+
+        return True
+
+    def load(self):
+        """Muat hanya database yang lolos validasi; jangan timpa data rusak."""
+        if not os.path.exists(self.db_path):
+            return False
+
+        try:
+            with open(self.db_path, "r") as f:
+                loaded_chain = json.load(f)
+
+            self.validate_chain(loaded_chain)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Database {self.db_path} gagal validasi. "
+                "Startup dihentikan agar data tidak tertimpa. "
+                f"Detail: {exc}"
+            ) from exc
+
+        self.chain = loaded_chain
+        return True
